@@ -1,0 +1,60 @@
+# Markdown docs other than README.md are kept local, not published
+*.md
+!README.md
+
+# Python caches & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments (project no longer keeps a local venv; shared env lives at C:\Users\lott7\.venvs\py313)
+env_*/
+venv/
+.venv/
+.venv*/
+
+# Environment files
+.env
+.env.*
+
+# Project data / secrets (already present)
+_data/
+
+# Packaging / build artifacts
+build/
+dist/
+*.egg-info/
+*.egg
+pip-wheel-metadata/
+*.whl
+Pipfile.lock
+
+# Test / typecheck / coverage
+.pytest_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDEs / editors
+.vscode/
+.idea/
+.ropeproject/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs / DB / backups
+*.log
+*.sqlite3
+*.bak
+*.swp
+
+# Repository specific files
+strategy_execution.ipynb
+settings.py
