@@ -1,3 +1,4 @@
+from typing import cast
 
 import pandas as pd
 import yfinance as yf
@@ -43,4 +44,4 @@ def get_historical_data(
             .sort_values(["Ticker", "Date"])
         )
 
-    return df
+    return cast(pd.DataFrame, df)

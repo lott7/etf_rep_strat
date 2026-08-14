@@ -5,7 +5,10 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
+from etf_rep_strat.config.logging_config import get_logger
 from etf_rep_strat.config.settings import ENV_PATH
+
+logger = get_logger()
 
 
 class ETFDataScraper:
@@ -28,10 +31,9 @@ class ETFDataScraper:
         try:
             self.response = requests.get(self.url, headers=headers)
             self.response.raise_for_status()
-        except requests.RequestException as e:
-            print(f"Error fetching the webpage: {e}")
-        except Exception as e:
-            print(f"Error parsing the webpage: {e}")
+        except requests.RequestException:
+            logger.exception("Error fetching the webpage: %s", self.url)
+            self.response = None
 
     def unpack_data(self) -> None:
         """Unpack the scraped data."""
@@ -45,7 +47,7 @@ class ETFDataScraper:
         pattern = re.compile(r"Holdings\s+as\s+of\s+([A-Za-z]+\s+\d{1,2},\s*\d{4})", re.I)
         m = pattern.search(soup.get_text(" ", strip=True))
         if m:
-            print(m.group())
+            logger.info(m.group())
 
         price_pattern = re.compile(
             r"Prices\s+as\s+of\s+([A-Za-z]+\s+\d{1,2},\s+\d{4}\s+\d{1,2}:\d{2}\s+(?:AM|PM)\s+\w+)",
@@ -53,13 +55,13 @@ class ETFDataScraper:
         )
         price_match = price_pattern.search(soup.get_text(" ", strip=True))
         if price_match:
-            print(f"Prices as of {price_match.group(1)}")
+            logger.info("Prices as of %s", price_match.group(1))
 
         # Look for tables
         tables = soup.find_all("table")
 
         if not tables:
-            print("No tables found on the given page: %s", self.url)
+            logger.warning("No tables found on the given page: %s", self.url)
             return
 
         holdings_data: list[dict[str, str]] = []
@@ -95,13 +97,13 @@ class ETFDataScraper:
             self.holdings_df["price_date"] = datetime.datetime.strptime(
                 price_match.group(1).rsplit(" ", 1)[0], "%B %d, %Y %I:%M %p"
             )
-            print(f"Sucessfully scraped {len(self.holdings_df)} holdings.")
+            logger.info("Successfully scraped %d holdings.", len(self.holdings_df))
 
     def save_data(self) -> None:
         """Save DataFrame to CSV file"""
-        file_path = ENV_PATH / "data" / self.etf_ticker.upper()
+        file_path = ENV_PATH / "_data" / self.etf_ticker.upper()
         if not file_path.exists():
-            print("Creating folders: %s", str(file_path))
+            logger.info("Creating folders: %s", file_path)
             file_path.mkdir(parents=True, exist_ok=True)
 
         file_name = (
