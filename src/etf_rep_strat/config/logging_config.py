@@ -1,20 +1,17 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
 from typing import cast
 
-from util.logging_config import configure_logging
-
-REPO_ROOT = Path(__file__).parents[3].resolve()
+from util.logging_config import EXTERNAL_LOG_ROOT, configure_logging
 
 
 def get_logger(level: str = "INFO") -> logging.Logger:
     """Configure and return the etf_rep_strat logger.
 
-    Logs to <repo_root>/logs/etf_rep_strat.log (rotating) plus the console.
+    Logs to <external_log_root>/etf_rep_strat/etf_rep_strat.log (rotating) plus the console.
     """
     return cast(
         logging.Logger,
-        configure_logging("etf_rep_strat", log_dir=REPO_ROOT / "logs", level=level),
+        configure_logging("etf_rep_strat", log_dir=EXTERNAL_LOG_ROOT, level=level),
     )
