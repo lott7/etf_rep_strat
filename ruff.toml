@@ -1,0 +1,27 @@
+# Managed by dev_stack. Do not edit; change dev_stack.toml and run `dev-stack sync`.
+line-length = 100
+target-version = "py313"
+extend-exclude = []
+
+[lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "C4", "RUF", "D"]
+ignore = []
+
+[lint.pydocstyle]
+convention = "google"
+
+[lint.per-file-ignores]
+"tests/**" = ["D"]
+"src/etf_rep_strat/__init__.py" = ["D104"]
+"src/etf_rep_strat/config/__init__.py" = ["D104"]
+"src/etf_rep_strat/config/logging_config.py" = ["D100"]
+"src/etf_rep_strat/data/__init__.py" = ["D104"]
+"src/etf_rep_strat/data/parse_data.py" = ["D100"]
+"src/etf_rep_strat/data/scraper.py" = ["D100", "D101", "D107", "D415"]
+"src/etf_rep_strat/data/yahoo_finance.py" = ["D100"]
+"src/etf_rep_strat/utils/utils.py" = ["D100"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"

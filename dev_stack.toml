@@ -1,0 +1,30 @@
+python = "3.13"
+src_dir = "src"
+src_on_path = true
+extra_checkouts = ["lott7/util"]
+install_command = "pip install -e ./_util"
+
+# Baseline: existing findings. Remove entries as files are fixed.
+[ruff.per_file_ignores]
+"src/etf_rep_strat/__init__.py" = ["D104"]
+"src/etf_rep_strat/config/__init__.py" = ["D104"]
+"src/etf_rep_strat/config/logging_config.py" = ["D100"]
+"src/etf_rep_strat/data/__init__.py" = ["D104"]
+"src/etf_rep_strat/data/parse_data.py" = ["D100"]
+"src/etf_rep_strat/data/scraper.py" = ["D100", "D101", "D107", "D415"]
+"src/etf_rep_strat/data/yahoo_finance.py" = ["D100"]
+"src/etf_rep_strat/utils/utils.py" = ["D100"]
+
+[mypy]
+files = ["src"]
+ignore_missing_imports = [
+    "bs4",
+    "curl_cffi.requests",
+    "numpy",
+    "pandas",
+    "util.logging_config",
+    "requests",
+    "yfinance",
+]
+# Baseline: modules with existing strict errors. Remove entries as modules are fixed.
+ignore_errors = ["etf_rep_strat.data.scraper"]

@@ -58,3 +58,8 @@ desktop.ini
 # Repository specific files
 strategy_execution.ipynb
 settings.py
+
+# >>> dev_stack managed (do not edit) >>>
+decisions.tsv
+.audit/
+# <<< dev_stack managed <<<
