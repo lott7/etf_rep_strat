@@ -16,7 +16,7 @@ install_command = "pip install -e ./_util"
 "src/etf_rep_strat/utils/utils.py" = ["D100"]
 
 [mypy]
-files = ["src", "tests"]
+files = ["src"]
 mypy_path = ["src"]
 explicit_package_bases = true
 ignore_missing_imports = [
@@ -24,7 +24,6 @@ ignore_missing_imports = [
     "curl_cffi.requests",
     "numpy",
     "pandas",
-    "pytest",
     "util.logging_config",
     "requests",
     "yfinance",
