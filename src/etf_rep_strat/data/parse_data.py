@@ -1,3 +1,5 @@
+"""Parse ETF and broker holdings files into data frames."""
+
 from pathlib import Path
 
 import numpy as np
