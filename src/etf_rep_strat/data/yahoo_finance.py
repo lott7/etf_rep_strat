@@ -1,3 +1,5 @@
+"""Retrieve current and historical prices from Yahoo Finance."""
+
 from typing import cast
 
 import pandas as pd

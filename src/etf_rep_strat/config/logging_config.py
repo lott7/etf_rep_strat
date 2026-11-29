@@ -1,3 +1,5 @@
+"""Configure logging for ETF data workflows."""
+
 from __future__ import annotations
 
 import logging

@@ -12,6 +12,10 @@ Activate it with:
 source ~/.venvs/py313/Scripts/activate
 ```
 
+The local, git-ignored `src/etf_rep_strat/config/settings.py` supplies `ENV_PATH`
+as a `pathlib.Path` for exports, plus `ETF_TICKER` and `URL` for the execution
+notebook. Create it locally before running the scraper or notebook.
+
 ## Project Layout
 
 - `src/` - package source code

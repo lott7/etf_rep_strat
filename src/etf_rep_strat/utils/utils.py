@@ -1,3 +1,5 @@
+"""Convert names and data frame columns to snake case."""
+
 import re
 
 import pandas as pd
