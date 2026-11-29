@@ -17,6 +17,8 @@ install_command = "pip install -e ./_util"
 
 [mypy]
 files = ["src"]
+mypy_path = ["src"]
+explicit_package_bases = true
 ignore_missing_imports = [
     "bs4",
     "curl_cffi.requests",
