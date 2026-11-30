@@ -21,4 +21,4 @@ notebook. Create it locally before running the scraper or notebook.
 - `src/` - package source code
 - `tests/` - automated tests
 - `notebooks/` - exploration and analysis notebooks
-- `data/` - local input data and exports
+- `_data/` - local input data and exports (git-ignored)

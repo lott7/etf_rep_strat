@@ -12,6 +12,12 @@ def get_logger(level: str = "INFO") -> logging.Logger:
     """Configure and return the etf_rep_strat logger.
 
     Logs to <external_log_root>/etf_rep_strat/etf_rep_strat.log (rotating) plus the console.
+
+    Args:
+        level: Logging level name, such as "INFO" or "DEBUG".
+
+    Returns:
+        The configured etf_rep_strat logger.
     """
     return cast(
         logging.Logger,

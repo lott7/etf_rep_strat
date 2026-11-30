@@ -14,18 +14,36 @@ logger = get_logger()
 
 
 class ETFDataScraper:
-    """Scrape ETF holdings from a provider webpage."""
+    """Scrape ETF holdings from a provider webpage.
+
+    Attributes:
+        etf_ticker: Ticker symbol of the ETF.
+        url: Provider page that lists the holdings.
+        response: Last fetched page, or None before a fetch or after a failed one.
+        holdings_df: Parsed holdings, empty until `unpack_data` finds a holdings table.
+    """
 
     def __init__(self, etf_ticker: str, url: str) -> None:
-        """Initialize the target ticker and provider URL."""
+        """Initialize the target ticker and provider URL.
+
+        Args:
+            etf_ticker: Ticker symbol of the ETF.
+            url: Provider page that lists the holdings.
+        """
         self.etf_ticker = etf_ticker
         self.url = url
         self.response: requests.Response | None = None
         self.holdings_df = pd.DataFrame()
 
     def scrape_data(self, user_agent: str | None = None) -> None:
-        """Fetch the provider webpage, logging request failures."""
-        # Headers to mimic a real browser
+        """Fetch the provider webpage, logging request failures.
+
+        On failure the error is logged and `response` is set to None.
+
+        Args:
+            user_agent: User-Agent header to send. If None, a desktop Chrome header is used.
+        """
+        # Mimic a real browser.
         headers: dict[str, str] = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
             "(KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
@@ -43,16 +61,18 @@ class ETFDataScraper:
     def unpack_data(self) -> None:
         """Parse holdings and timestamps from the fetched webpage.
 
+        Fills `holdings_df` from the tables whose header mentions ticker, cusip, name or weight,
+        and adds `as_of_date` and `price_date` columns from the page text. If the page has no
+        tables, a warning is logged and `holdings_df` is left unchanged.
+
         Raises:
             RuntimeError: If no response is available or holdings lack required date markers.
         """
         if self.response is None:
             raise RuntimeError("No response available; call scrape_data() first.")
 
-        # Parse the html
         soup = BeautifulSoup(self.response.content, "html.parser")
 
-        # Search pattern
         pattern = re.compile(r"Holdings\s+as\s+of\s+([A-Za-z]+\s+\d{1,2},\s*\d{4})", re.I)
         m = pattern.search(soup.get_text(" ", strip=True))
         if m:
@@ -66,7 +86,6 @@ class ETFDataScraper:
         if price_match:
             logger.info("Prices as of %s", price_match.group(1))
 
-        # Look for tables
         tables = soup.find_all("table")
 
         if not tables:
@@ -75,7 +94,6 @@ class ETFDataScraper:
 
         holdings_data: list[dict[str, str]] = []
         for table in tables:
-            # Get the header of the table
             headers_row = table.find("tr")
             if headers_row:
                 headers = [th.get_text(strip=True) for th in headers_row.find_all(["th", "td"])]
@@ -87,8 +105,7 @@ class ETFDataScraper:
                 ):
                     continue
 
-                # Extract all rows
-                rows = table.find_all("tr")[1:]  # Skip header
+                rows = table.find_all("tr")[1:]
 
                 for row in rows:
                     cells = row.find_all(["th", "td"])
@@ -109,7 +126,11 @@ class ETFDataScraper:
             logger.info("Successfully scraped %d holdings.", len(self.holdings_df))
 
     def save_data(self) -> None:
-        """Save the holdings data to a dated CSV file."""
+        """Save the holdings data to a dated CSV file.
+
+        Writes `<ENV_PATH>/_data/<TICKER>/<ticker>_holdings_<as_of_date>.csv`, creating the
+        folders if needed. Call `unpack_data` first so `holdings_df` has an `as_of_date` column.
+        """
         file_path = ENV_PATH / "_data" / self.etf_ticker.upper()
         if not file_path.exists():
             logger.info("Creating folders: %s", file_path)
@@ -122,7 +143,14 @@ class ETFDataScraper:
         self.holdings_df.to_csv(file_path / file_name, index=False)
 
     def scrape_holdings_data(self, save_data: bool = False) -> None:
-        """Fetch and parse ETF holdings, optionally saving them to CSV."""
+        """Fetch and parse ETF holdings, optionally saving them to CSV.
+
+        Args:
+            save_data: If True, write the holdings to a dated CSV file after parsing.
+
+        Raises:
+            RuntimeError: If the page could not be fetched or lacks the date markers.
+        """
         self.scrape_data()
         self.unpack_data()
         if save_data:
